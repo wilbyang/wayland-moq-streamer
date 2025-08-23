@@ -1,0 +1,63 @@
+[package]
+name = "wayland-moq-streamer"
+description = "Ultra-low latency Wayland screen streaming via MoQ protocol"
+version = "0.1.0"
+edition = "2021"
+authors = ["Claude AI Assistant"]
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "wl-moq-stream"
+path = "src/main.rs"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+anyhow = { version = "1", features = ["backtrace"] }
+thiserror = "2.0"
+
+# Command line interface
+clap = { version = "4", features = ["derive"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Wayland protocols (from wl-screenrec)
+wayland-client = { version = "0.31", features = ["log"] }
+wayland-backend = { version = "0.3.3", features = ["log"] }
+wayland-protocols = { version = "0.32", features = ["client", "unstable", "staging"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+
+# FFmpeg for hardware acceleration (using system libraries)
+ffmpeg-next = "7.0"
+ffmpeg-sys-next = "7.0"
+
+# DRM for hardware device management
+drm = "0.14.0"
+
+# MoQ dependencies (from hang-cli workspace)
+hang = { path = "../moq/rs/hang" }
+moq-native = { path = "../moq/rs/moq-native" }
+url = "2"
+
+# Memory management and utilities
+libc = "0.2.147"
+mio = { version = "1.0.4", features = ["os-poll"] }
+signal-hook = "0.3.15"
+signal-hook-mio = { version = "0.2.4", features = ["support-v1_0"] }
+
+# Performance monitoring
+human-size = "0.4.2"
+
+[features]
+default = []
+experimental-vulkan = []
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+debug = 1  # Reduce debug info for faster builds
